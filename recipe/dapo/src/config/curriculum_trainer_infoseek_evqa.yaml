@@ -1,0 +1,81 @@
+hydra:
+  searchpath:
+    - file://verl/trainer/config
+
+defaults:
+  - ppo_trainer
+  - _self_
+
+data:
+  log_reward_data: False
+  gen_batch_size: ${data.train_batch_size}
+#  Old paths (deprecated)
+#  train_files: data/kivqa_data/intermediate_data/infoseek_train_filtered_balance_sample10k_ret_top5_text.json
+#  train_candidate: data/kivqa_data/intermediate_data/infoseek_train_filtered_balance_sample10k_reflectivq_ret.json
+#  val_files: data/kivqa_data/intermediate_data/infoseek_test_filtered_balance_sample1k_ret_top5_text.json
+#  val_candidate: data/kivqa_data/intermediate_data/infoseek_test_filtered_balance_sample1k_reflectivq_ret.json
+#  kb_file: data/kivqa_data/intermediate_data/infoseek_train_and_test_filtered_balance_sample10k_CLIPI2I_related_KB_reflectiVA_v2.json
+  #  old 20k + 20k
+#  train_files: data/kivqa_data/intermediate_data/final_data/merge_infoseek_train_filtered_balance_sample20k_top5_and_evqa_train_sample20k_top5_w_I2T.json
+#  train_candidate: data/kivqa_data/intermediate_data/final_data/merge_infoseek_train_filtered_balance_sample20k_reflectivq_ret_and_evqa_train_reflectivq_w_I2T_ret.json
+
+  # new 10k evqa + 20k infoseek
+#  train_files: data/kivqa_data/intermediate_data/final_data/merge_infoseek_train_filtered_balance_sample20k_top10_ret_info_alpha9977_and_evqa_train_sample20k_top10_ret_info_I2I_alpha985_subset10000.json
+  # Main training file (from HuggingFace dataset)
+  train_files: data/annotation/merge_infoseek_train_filtered_balance_sample20k_top5_and_evqa_train_sample20k_top5_w_I2T.json
+  train_candidate:
+  #  Validation files (optional, not used in current setup)
+  val_files: data/annotation/infoseek_test_filtered_balance_sample1k_ret_top5_text.json
+  val_candidate: data/annotation/infoseek_test_filtered_balance_sample1k_reflectivq_ret.json
+  # Knowledge base and entity mapping files (from HuggingFace dataset)
+  kb_file: data/annotation/final_related_KB_reflectiVA_v2.json
+  oven_id2path_path: data/annotation/oven_id2path.json
+  short_answer_prompt: False
+  run_config:
+    candidate_topk: 5
+    use_kb_image: False
+    additional_cand_text: True
+    prompt_type:
+    data_ratio: 1.
+    moving_avg_window_size: 100
+    init_difficulty: 1
+    init_include_none_above: False
+    difficulty_step: 1
+    difficulty_thr: 0.5
+    shuffle_candidate: False
+  sampler:
+    variance: 0.01
+    acc_mean: 0.5
+    epoch_data: 1000
+    label_prop:
+      enable: False
+      ent_weight: 0.0
+      path:
+      hyperparameter:
+        alpha: 0.8
+        max_iter: 4
+        topk: 10
+
+
+
+
+reward_model:
+  reward_manager: dapo
+  overlong_buffer: 
+    enable: False # We try to avoid forgetting to set enable
+    len: 0
+    penalty_factor: 0.0
+    log: False
+
+algorithm:
+  filter_groups:
+    enable: False # We try to avoid forgetting to set enable
+    metric: null # acc / score / seq_reward / seq_final_reward / ...
+    max_num_gen_batches: 0 # Non-positive values mean no upper limit
+
+trainer:
+  project_name: verl-dapo
+
+actor_rollout_ref:
+  rollout:
+    limit_images: 1
